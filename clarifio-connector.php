@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Clarif.io Connector
  * Description: Connects WooCommerce to Clarif.io to calculate net profit.
- * Version: 1.16.0
+ * Version: 1.16.1
  * Text Domain: clarifio-connector
  * Domain Path: /languages
  * Author: Clarif.io Team
@@ -777,7 +777,7 @@ function clarifio_queue_order_sync($order_id, $attempt = 1) {
 
 function clarifio_run_order_sync($order_id, $attempt = 1) {
     $order = wc_get_order($order_id);
-    if (!$order || !get_option('clarifio_api_key')) return;
+    if (!($order instanceof WC_Order) || !get_option('clarifio_api_key')) return;
 
     $payload = clarifio_build_order_payload($order);
     $result = clarifio_api_post('/api/v1/webhook/order-event', $payload);
@@ -957,7 +957,10 @@ function clarifio_ajax_get_orders_for_sync() {
     $excluded = array_map(function ($s) { return 'wc-' . $s; }, clarifio_excluded_order_statuses());
     $statuses = array_values(array_diff(array_keys(wc_get_order_statuses()), $excluded));
 
+    // Χωρίς ρητό type το WooCommerce επιστρέφει και τις επιστροφές χρημάτων (shop_order_refund) ως ξεχωριστές
+    // εγγραφές. Τα ποσά τους στέλνονται ήδη μαζί με την αρχική παραγγελία.
     $orders = wc_get_orders([
+        'type'   => 'shop_order',
         'limit'  => -1,
         'status'  => $statuses,
         'return' => 'ids',
@@ -986,7 +989,8 @@ function clarifio_ajax_process_order_chunk() {
     $payload = [];
     foreach ($order_ids as $order_id) {
         $order = wc_get_order($order_id);
-        if ($order) $payload[] = clarifio_build_order_payload($order);
+        // Μια επιστροφή (WC_Order_Refund) δεν έχει πελάτη ή τρόπο πληρωμής: η ανάγνωσή τους θα ήταν fatal error
+        if ($order instanceof WC_Order) $payload[] = clarifio_build_order_payload($order);
     }
 
     $result = clarifio_api_post('/api/v1/webhook/bulk-sync-orders', $payload, 45);
