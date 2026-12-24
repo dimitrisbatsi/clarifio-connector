@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Clarif.io Connector
  * Description: Connects WooCommerce to Clarif.io to calculate net profit.
- * Version: 1.15.0
+ * Version: 1.16.0
  * Text Domain: clarifio-connector
  * Domain Path: /languages
  * Author: Clarif.io Team
@@ -81,6 +81,8 @@ function clarifio_init_plugin() {
     add_action('admin_notices', 'clarifio_display_expired_notice');
     // add_action('woocommerce_order_status_completed', 'clarifio_send_order_to_api', 10, 1);
     add_action('woocommerce_order_status_changed', 'clarifio_trigger_order_webhook', 10, 4);
+    add_action('woocommerce_order_partially_refunded', 'clarifio_trigger_partial_refund_sync', 10, 1);
+    add_action('woocommerce_refund_deleted', 'clarifio_trigger_refund_deleted_sync', 10, 2);
     add_action('woocommerce_product_options_pricing', 'clarifio_add_cost_field');
     add_action('woocommerce_process_product_meta', 'clarifio_save_cost_field');
     add_action('wp_ajax_clarifio_sync_products', 'clarifio_handle_sync');
@@ -672,12 +674,15 @@ function clarifio_pretty_json($text) {
 
 function clarifio_build_order_payload($order) {
     $items = [];
-    foreach ($order->get_items() as $item) {
+    foreach ($order->get_items() as $item_id => $item) {
         $product = $item->get_product();
         $items[] = [
             'sku' => clarifio_get_valid_sku($product),
             'quantity' => (int) $item->get_quantity(),
-            'totalPrice' => (float) $item->get_total()
+            'totalPrice' => (float) $item->get_total(),
+            // Μερικές επιστροφές για αυτό το είδος (το WooCommerce δίνει τα τεμάχια ως αρνητικό αριθμό, το ποσό χωρίς ΦΠΑ)
+            'refundedQuantity' => (int) abs($order->get_qty_refunded_for_item($item_id)),
+            'refundedTotal' => (float) abs($order->get_total_refunded_for_item($item_id))
         ];
     }
 
@@ -702,6 +707,11 @@ function clarifio_build_order_payload($order) {
         'totalTax' => (float) $order->get_total_tax(),
         'shipping' => (float) $order->get_shipping_total(),
         'status' => $order->get_status(),
+        // Επιστροφές χρημάτων με ΦΠΑ και το ΦΠΑ τους, ώστε το Clarif.io να τις αφαιρεί από τζίρο και κέρδος.
+        'refundedTotal' => (float) $order->get_total_refunded(),
+        'refundedTax' => (float) $order->get_total_tax_refunded(),
+        // Μια ακυρωμένη παραγγελία που δεν πληρώθηκε ποτέ δεν κόστισε μεταφορικά ή προμήθειες.
+        'paid' => $order->get_date_paid() !== null,
         'currency' => $order->get_currency(),
         // Βασικό νόμισμα του καταστήματος. Αν ο πελάτης πλήρωσε σε άλλο νόμισμα (multi-currency), το Clarif.io
         // μετατρέπει την παραγγελία στο βασικό πριν υπολογίσει το κέρδος.
@@ -726,6 +736,25 @@ function clarifio_trigger_order_webhook($order_id, $old_status, $new_status, $or
     // πώληση (δεν έχει οριστικοποιηθεί ή η πληρωμή απέτυχε). Έτσι καλύπτονται αυτόματα και τυχόν
     // custom statuses από πρόσθετα τρίτων (π.χ. shipping/pickup plugins).
     if (!in_array($new_status, clarifio_excluded_order_statuses(), true)) {
+        clarifio_queue_order_sync($order_id);
+    }
+}
+
+// Η μερική επιστροφή δεν αλλάζει status, άρα δεν τη βλέπει το woocommerce_order_status_changed.
+// Η πλήρης επιστροφή αλλάζει σε «refunded» και καλύπτεται ήδη από εκεί.
+function clarifio_trigger_partial_refund_sync($order_id) {
+    clarifio_queue_refunded_order_sync($order_id);
+}
+
+// Διαγραφή επιστροφής από τον διαχειριστή: το ποσό ξαναγίνεται έσοδο.
+function clarifio_trigger_refund_deleted_sync($refund_id, $order_id) {
+    clarifio_queue_refunded_order_sync($order_id);
+}
+
+// Παραγγελίες σε κατάσταση που δεν στέλνεται (βλ. clarifio_excluded_order_statuses) μένουν έξω και εδώ.
+function clarifio_queue_refunded_order_sync($order_id) {
+    $order = wc_get_order($order_id);
+    if ($order && !in_array($order->get_status(), clarifio_excluded_order_statuses(), true)) {
         clarifio_queue_order_sync($order_id);
     }
 }
@@ -779,9 +808,15 @@ function clarifio_save_cost_field( $post_id ) {
     update_post_meta( $post_id, '_clarifio_cost', $cost );
 }
 
-function clarifio_get_product_cost($product) {
+// Το κόστος που έγραψε ο έμπορος, ή null όταν θα χρησιμοποιηθεί το προεπιλεγμένο ποσοστό.
+function clarifio_get_manual_cost($product) {
     $manual_cost = get_post_meta($product->get_id(), '_clarifio_cost', true);
-    if (!empty($manual_cost)) return floatval($manual_cost);
+    return empty($manual_cost) ? null : floatval($manual_cost);
+}
+
+function clarifio_get_product_cost($product) {
+    $manual_cost = clarifio_get_manual_cost($product);
+    if ($manual_cost !== null) return $manual_cost;
     $default_perc = floatval(get_option('clarifio_default_cost_perc', 60)) / 100;
     return clarifio_get_price_ex_tax($product) * $default_perc;
 }
@@ -811,6 +846,7 @@ function clarifio_build_product_row($product) {
         'sku' => clarifio_get_valid_sku($product),
         'name' => $product->get_name(),
         'costPrice' => clarifio_get_product_cost($product),
+        'costIsEstimated' => clarifio_get_manual_cost($product) === null,
         'retailPrice' => clarifio_get_price_ex_tax($product)
     ];
 }
