@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Clarif.io Connector 1.15.0\n"
@@ -14,10 +15,6 @@ msgstr "Verbindet WooCommerce mit Clarif.io zur Berechnung des Nettogewinns."
 
 msgid "<strong>Clarif.io Connector:</strong> The plugin requires <strong>WooCommerce</strong> to be installed and activated."
 msgstr "<strong>Clarif.io Connector:</strong> Das Plugin benötigt eine installierte und aktivierte Version von <strong>WooCommerce</strong>."
-
-#, php-format
-msgid "<strong>Clarif.io:</strong> Data sync has stopped because your subscription has expired. <a href=\"%s\" target=\"_blank\">Go to billing</a> to renew it."
-msgstr "<strong>Clarif.io:</strong> Die Datensynchronisierung wurde gestoppt, weil Ihr Abonnement abgelaufen ist. <a href=\"%s\" target=\"_blank\">Zur Abrechnung</a>, um es zu verlängern."
 
 msgid "Clarif.io settings were saved successfully."
 msgstr "Die Clarif.io-Einstellungen wurden erfolgreich gespeichert."
@@ -117,12 +114,6 @@ msgstr "<strong>Netzwerkfehler:</strong> Die Clarif.io-Server sind nicht erreich
 
 msgid "Your subscription has expired"
 msgstr "Ihr Abonnement ist abgelaufen"
-
-msgid "Order sync and statistics have stopped. Please renew your plan to keep tracking your profits."
-msgstr "Die Bestellsynchronisierung und die Statistiken wurden gestoppt. Bitte verlängern Sie Ihren Tarif, um Ihre Gewinne weiter zu verfolgen."
-
-msgid "Renew subscription"
-msgstr "Abonnement verlängern"
 
 msgid "Secure connection active"
 msgstr "Sichere Verbindung aktiv"
@@ -325,3 +316,17 @@ msgstr "Die Währung dieser Bestellung kann nicht automatisch umgerechnet werden
 msgid "Exchange rates are temporarily unavailable. Please try again later."
 msgstr "Die Wechselkurse sind vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut."
 
+msgid "Syncing is paused because of an unpaid charge. Pay it in Clarif.io to resume."
+msgstr "Die Synchronisierung ist wegen einer offenen Zahlung pausiert. Bezahlen Sie diese in Clarif.io, um fortzufahren."
+
+msgid "This store is not active on your plan. Activate it in Clarif.io to resume syncing."
+msgstr "Dieser Shop ist in Ihrem Tarif nicht aktiv. Aktivieren Sie ihn in Clarif.io, um die Synchronisierung fortzusetzen."
+
+msgid "Your Clarif.io account is suspended. Please contact support."
+msgstr "Ihr Clarif.io-Konto ist gesperrt. Bitte kontaktieren Sie den Support."
+
+msgid "Orders you miss are sent automatically once syncing resumes."
+msgstr "Bestellungen aus der Zwischenzeit werden automatisch gesendet, sobald die Synchronisierung weiterläuft."
+
+msgid "Open billing"
+msgstr "Abo öffnen"

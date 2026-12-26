@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Clarif.io Connector
  * Description: Connects WooCommerce to Clarif.io to calculate net profit.
- * Version: 1.16.1
+ * Version: 1.17.0
  * Text Domain: clarifio-connector
  * Domain Path: /languages
  * Author: Clarif.io Team
@@ -96,11 +96,15 @@ function clarifio_init_plugin() {
     // Background jobs (Action Scheduler) για το live sync παραγγελιών/προϊόντων
     add_action('clarifio_process_order_sync', 'clarifio_run_order_sync', 10, 2);
     add_action('clarifio_process_product_sync', 'clarifio_run_product_sync', 10, 1);
+    // Παύση συγχρονισμού: έλεγχος πότε επανέρχεται η πρόσβαση και αποστολή όσων χάθηκαν στο μεταξύ
+    add_action('clarifio_check_access', 'clarifio_run_access_check');
+    add_action('clarifio_catch_up', 'clarifio_run_catch_up', 10, 1);
 }
 
 function clarifio_display_expired_notice() {
     if ( get_option( 'clarifio_subscription_expired' ) === 'yes' ) {
-        echo '<div class="notice notice-error"><p>' . wp_kses_post(sprintf(__('<strong>Clarif.io:</strong> Data sync has stopped because your subscription has expired. <a href="%s" target="_blank">Go to billing</a> to renew it.', 'clarifio-connector'), esc_url(clarifio_app_url('/account/billing')))) . '</p></div>';
+        echo '<div class="notice notice-error"><p><strong>Clarif.io:</strong> ' . esc_html(clarifio_pause_reason()) . ' ' . esc_html__('Orders you miss are sent automatically once syncing resumes.', 'clarifio-connector')
+            . ' <a href="' . esc_url(clarifio_app_url('/account/billing')) . '" target="_blank">' . esc_html__('Open billing', 'clarifio-connector') . '</a></p></div>';
     }
 }
 
@@ -127,7 +131,10 @@ function clarifio_register_settings_page() {
 // ==========================================
 function clarifio_settings_html() {
     if (isset($_POST['clarifio_api_key'])) {
-        update_option('clarifio_api_key', sanitize_text_field($_POST['clarifio_api_key']));
+        $new_api_key = sanitize_text_field($_POST['clarifio_api_key']);
+        // Άλλο κλειδί σημαίνει άλλο κατάστημα: η παύση και η ουρά του προηγούμενου δεν το αφορούν
+        if ($new_api_key !== get_option('clarifio_api_key', '')) clarifio_forget_pause();
+        update_option('clarifio_api_key', $new_api_key);
         update_option('clarifio_default_cost_perc', floatval($_POST['clarifio_default_cost_perc']));
         clarifio_send_handshake(true);
         echo '<div class="notice notice-success is-dismissible"><p>✅ ' . esc_html__('Clarif.io settings were saved successfully.', 'clarifio-connector') . '</p></div>';
@@ -280,9 +287,9 @@ function clarifio_settings_html() {
                             ?>
                             <div style="border: 1px solid #ef4444; background: #fef2f2; padding: 30px; border-radius: 8px; text-align: center;">
                                 <span class="dashicons dashicons-warning" style="color: #ef4444; font-size: 50px; width: 50px; height: 50px;"></span>
-                                <h3 style="color: #b91c1c; font-size: 20px; margin-top: 15px;"><?php esc_html_e('Your subscription has expired', 'clarifio-connector'); ?></h3>
-                                <p style="font-size: 15px; color: #7f1d1d;"><?php esc_html_e('Order sync and statistics have stopped. Please renew your plan to keep tracking your profits.', 'clarifio-connector'); ?></p>
-                                <a href="<?php echo esc_url(clarifio_app_url('/account/billing')); ?>" target="_blank" class="button button-primary button-large" style="background: #ef4444; border-color: #dc2626; margin-top: 15px;"><?php esc_html_e('Renew subscription', 'clarifio-connector'); ?></a>
+                                <h3 style="color: #b91c1c; font-size: 20px; margin-top: 15px;"><?php echo esc_html(clarifio_pause_reason()); ?></h3>
+                                <p style="font-size: 15px; color: #7f1d1d;"><?php esc_html_e('Orders you miss are sent automatically once syncing resumes.', 'clarifio-connector'); ?></p>
+                                <a href="<?php echo esc_url(clarifio_app_url('/account/billing')); ?>" target="_blank" class="button button-primary button-large" style="background: #ef4444; border-color: #dc2626; margin-top: 15px;"><?php esc_html_e('Open billing', 'clarifio-connector'); ?></a>
                             </div>
                             <?php
                         } else {
@@ -595,7 +602,8 @@ function clarifio_api_post($path, $payload, $timeout = 15) {
         'sslverify' => true
     ]);
 
-    clarifio_check_api_response_for_expiration($response);
+    // Το handshake επιτρέπεται και σε παύση, οπότε η επιτυχία του δεν λέει τίποτα για την πρόσβαση
+    if ($path !== '/api/v1/Stores/handshake') clarifio_check_api_response_for_expiration($response);
 
     if (is_wp_error($response)) {
         return ['code' => 0, 'body' => $response->get_error_message(), 'ok' => false];
@@ -632,6 +640,9 @@ function clarifio_translate_api_code($code, $params = []) {
     switch ($code) {
         case 'ORIGIN_MISMATCH': return __('Origin mismatch: this API key does not belong to this domain.', 'clarifio-connector');
         case 'SUBSCRIPTION_EXPIRED': return __('Your subscription has expired. Please upgrade your plan.', 'clarifio-connector');
+        case 'BILLING_HOLD': return __('Syncing is paused because of an unpaid charge. Pay it in Clarif.io to resume.', 'clarifio-connector');
+        case 'STORE_INACTIVE': return __('This store is not active on your plan. Activate it in Clarif.io to resume syncing.', 'clarifio-connector');
+        case 'ACCOUNT_SUSPENDED': return __('Your Clarif.io account is suspended. Please contact support.', 'clarifio-connector');
         case 'TRIAL_EXPIRED': return __('Your 14-day trial has ended.', 'clarifio-connector');
         case 'TRIAL_ORDER_LIMIT_REACHED': return __('Your trial limit (500 orders) has been reached.', 'clarifio-connector');
         case 'TRIAL_ORDER_LIMIT_WOULD_BE_EXCEEDED': return __('Your trial limit would be exceeded. Please upgrade.', 'clarifio-connector');
@@ -971,6 +982,35 @@ function clarifio_ajax_get_orders_for_sync() {
     wp_send_json_success(['order_ids' => $orders]);
 }
 
+// Στέλνει ένα τμήμα παραγγελιών και, αν γίνει δεκτό, τις σημειώνει ως συγχρονισμένες. Ίδιο για το ιστορικό και για την ανάκτηση μετά από παύση.
+function clarifio_send_orders($order_ids, $label = 'Bulk Sync Orders') {
+    $payload = [];
+    foreach ($order_ids as $order_id) {
+        $order = wc_get_order($order_id);
+        // Μια επιστροφή (WC_Order_Refund) δεν έχει πελάτη ή τρόπο πληρωμής: η ανάγνωσή τους θα ήταν fatal error
+        if ($order instanceof WC_Order) $payload[] = clarifio_build_order_payload($order);
+    }
+
+    $result = clarifio_api_post('/api/v1/webhook/bulk-sync-orders', $payload, 45);
+
+    $summary = wp_json_encode(['orders' => count($payload), 'first_id' => $order_ids[0], 'last_id' => end($order_ids)]);
+    clarifio_log_event($label . ' (' . count($payload) . ' orders)', $summary, $result['code'], $result['body']);
+
+    if (!$result['ok']) return $result;
+
+    // Μαρκάρουμε τις παραγγελίες ως συγχρονισμένες. Μέσω του order object (όχι update_post_meta),
+    // ώστε να δουλεύει σωστά και με HPOS.
+    foreach ($order_ids as $oid) {
+        $o = wc_get_order($oid);
+        if ($o) {
+            $o->update_meta_data('_clarifio_sync_status', 'yes');
+            $o->save_meta_data();
+        }
+    }
+
+    return $result;
+}
+
 // Βήμα 2: Παίρνει 50 IDs, τα κάνει JSON και τα χτυπάει στο .NET
 function clarifio_ajax_process_order_chunk() {
     // 1. Έλεγχος Nonce (CSRF Protection)
@@ -986,43 +1026,127 @@ function clarifio_ajax_process_order_chunk() {
     $order_ids = isset($_POST['order_ids']) ? array_map('intval', (array) $_POST['order_ids']) : [];
     if (empty($order_ids)) wp_send_json_error(__('No orders were provided for processing.', 'clarifio-connector'));
 
-    $payload = [];
-    foreach ($order_ids as $order_id) {
-        $order = wc_get_order($order_id);
-        // Μια επιστροφή (WC_Order_Refund) δεν έχει πελάτη ή τρόπο πληρωμής: η ανάγνωσή τους θα ήταν fatal error
-        if ($order instanceof WC_Order) $payload[] = clarifio_build_order_payload($order);
-    }
-
-    $result = clarifio_api_post('/api/v1/webhook/bulk-sync-orders', $payload, 45);
-
-    $summary = wp_json_encode(['orders' => count($payload), 'first_id' => $order_ids[0], 'last_id' => end($order_ids)]);
-    clarifio_log_event('Bulk Sync Orders (' . count($payload) . ' orders)', $summary, $result['code'], $result['body']);
-
+    $result = clarifio_send_orders($order_ids);
     if (!$result['ok']) {
-        // π.χ. 402 υπέρβαση ορίου/λήξη συνδρομής, 403 origin mismatch, 401 άκυρο API key
+        // π.χ. 402 παύση/λήξη συνδρομής, 403 origin mismatch, 401 άκυρο API key
         wp_send_json_error(sprintf(__('The API returned code %1$s: %2$s', 'clarifio-connector'), $result['code'], clarifio_api_error_message($result)));
-    }
-
-    // Μαρκάρουμε τις παραγγελίες ως συγχρονισμένες. Μέσω του order object (όχι update_post_meta),
-    // ώστε να δουλεύει σωστά και με HPOS.
-    foreach ($order_ids as $oid) {
-        $o = wc_get_order($oid);
-        if ($o) {
-            $o->update_meta_data('_clarifio_sync_status', 'yes');
-            $o->save_meta_data();
-        }
     }
 
     wp_send_json_success('Chunk processed');
 }
 
+// ==========================================
+// ΠΑΥΣΗ ΚΑΙ ΑΝΑΚΤΗΣΗ
+// ==========================================
+// Το Clarif.io απαντά 402 όσο ο συγχρονισμός είναι σε παύση (ανεξόφλητη χρέωση, λήξη, ανενεργό κατάστημα). Αυτές οι αποστολές δεν
+// ξαναδοκιμάζονται μία μία. Κρατάμε από πότε ξεκίνησε η παύση και, με την πρώτη επιτυχημένη απάντηση, στέλνουμε ό,τι άλλαξε από τότε.
+//   clarifio_paused_since   χρόνος έναρξης της παύσης
+//   clarifio_pause_code     ο λόγος, για το μήνυμα προς τον διαχειριστή
+//   clarifio_catch_up_queue IDs που περιμένουν αποστολή: { products: [], orders: [] }
+
 function clarifio_check_api_response_for_expiration($response) {
-    if (!is_wp_error($response)) {
-        $status_code = (int) wp_remote_retrieve_response_code($response);
-        if ($status_code === 402) {
-            update_option('clarifio_subscription_expired', 'yes');
-        } elseif ($status_code === 200 || $status_code === 201) {
-            update_option('clarifio_subscription_expired', 'no');
-        }
+    if (is_wp_error($response)) return;
+
+    $status_code = (int) wp_remote_retrieve_response_code($response);
+    if ($status_code === 402) {
+        $decoded = json_decode(wp_remote_retrieve_body($response), true);
+        update_option('clarifio_subscription_expired', 'yes');
+        update_option('clarifio_pause_code', is_array($decoded) && isset($decoded['code']) ? sanitize_text_field($decoded['code']) : '');
+        // Μία ώρα πίσω: η πρώτη αποστολή που απορρίφθηκε αφορά αλλαγή που έγινε λίγο νωρίτερα. Το add_option δεν αλλάζει υπάρχουσα τιμή.
+        add_option('clarifio_paused_since', time() - HOUR_IN_SECONDS, '', false);
+        clarifio_schedule_access_check();
+    } elseif ($status_code === 200 || $status_code === 201) {
+        update_option('clarifio_subscription_expired', 'no');
+        $since = (int) get_option('clarifio_paused_since', 0);
+        // Το delete_option πετυχαίνει μόνο σε ένα από τα ταυτόχρονα αιτήματα, άρα η ανάκτηση ξεκινά μία φορά
+        if ($since && delete_option('clarifio_paused_since')) clarifio_start_catch_up($since);
     }
+}
+
+function clarifio_pause_reason() {
+    return clarifio_translate_api_code(get_option('clarifio_pause_code', '')) ?? __('Your subscription has expired', 'clarifio-connector');
+}
+
+function clarifio_forget_pause() {
+    foreach (['clarifio_paused_since', 'clarifio_pause_code', 'clarifio_catch_up_queue', 'clarifio_subscription_expired'] as $option) delete_option($option);
+    if (function_exists('as_unschedule_all_actions')) {
+        as_unschedule_all_actions('clarifio_check_access', [], 'clarifio');
+        as_unschedule_all_actions('clarifio_catch_up', null, 'clarifio');
+    }
+}
+
+// Κάθε ώρα τον πρώτο μήνα και μετά μία φορά την ημέρα, ώστε ένα εγκαταλειμμένο κατάστημα να μη ρωτά ασταμάτητα
+function clarifio_schedule_access_check() {
+    if (!function_exists('as_schedule_single_action') || as_next_scheduled_action('clarifio_check_access', [], 'clarifio')) return;
+    $paused_for = time() - (int) get_option('clarifio_paused_since', time());
+    as_schedule_single_action(time() + ($paused_for < 30 * DAY_IN_SECONDS ? HOUR_IN_SECONDS : DAY_IN_SECONDS), 'clarifio_check_access', [], 'clarifio');
+}
+
+function clarifio_run_access_check() {
+    if (!get_option('clarifio_api_key') || !get_option('clarifio_paused_since')) return;
+
+    $response = wp_remote_get(CLARIFIO_API_BASE_URL . '/api/v1/Stores/plugin-summary', [
+        'headers' => ['X-Clarifio-ApiKey' => get_option('clarifio_api_key'), 'X-Clarifio-Store-Url' => home_url()],
+        'timeout' => 15, 'sslverify' => true
+    ]);
+    clarifio_check_api_response_for_expiration($response);
+
+    // Όσο τρέχει αυτή η ενέργεια, το Action Scheduler τη μετρά ως προγραμματισμένη: η επόμενη ορίζεται ρητά εδώ, και μόνο μία
+    $since = (int) get_option('clarifio_paused_since', 0);
+    if ($since && function_exists('as_schedule_single_action')) {
+        as_unschedule_all_actions('clarifio_check_access', [], 'clarifio');
+        as_schedule_single_action(time() + (time() - $since < 30 * DAY_IN_SECONDS ? HOUR_IN_SECONDS : DAY_IN_SECONDS), 'clarifio_check_access', [], 'clarifio');
+    }
+}
+
+// Μαζεύει όσα άλλαξαν στην παύση. Τα προϊόντα πρώτα, ώστε οι παραγγελίες να βρουν το σωστό κόστος.
+function clarifio_start_catch_up($since) {
+    if (!function_exists('as_enqueue_async_action')) return;
+
+    $statuses = array_values(array_diff(array_keys(wc_get_order_statuses()), array_map(function ($s) { return 'wc-' . $s; }, clarifio_excluded_order_statuses())));
+    $orders = wc_get_orders(['type' => 'shop_order', 'limit' => -1, 'status' => $statuses, 'return' => 'ids', 'orderby' => 'ID', 'order' => 'ASC', 'date_modified' => '>=' . $since]);
+    $products = wc_get_products(['type' => array_merge(array_keys(wc_get_product_types()), ['variation']), 'status' => 'publish', 'limit' => -1, 'return' => 'ids', 'date_modified' => '>=' . $since]);
+
+    // Αν μια προηγούμενη ανάκτηση διακόπηκε από νέα παύση, συνεχίζουν και τα δικά της
+    $queue = get_option('clarifio_catch_up_queue', []);
+    $merge = function ($key, $ids) use ($queue) { return array_values(array_unique(array_merge($queue[$key] ?? [], array_map('intval', $ids)))); };
+    $queue = ['products' => $merge('products', $products), 'orders' => $merge('orders', $orders)];
+    if (!$queue['products'] && !$queue['orders']) return;
+
+    update_option('clarifio_catch_up_queue', $queue, false);
+    clarifio_log_event('Catch-up after pause', wp_json_encode(['since' => gmdate('c', $since), 'products' => count($queue['products']), 'orders' => count($queue['orders'])]), 0, '');
+    as_unschedule_all_actions('clarifio_catch_up', null, 'clarifio');
+    as_enqueue_async_action('clarifio_catch_up', [1], 'clarifio');
+}
+
+// Ένα τμήμα ανά εκτέλεση
+function clarifio_run_catch_up($attempt = 1) {
+    $queue = get_option('clarifio_catch_up_queue', []);
+    $kind = !empty($queue['products']) ? 'products' : 'orders';
+    if (empty($queue[$kind]) || !get_option('clarifio_api_key')) {
+        delete_option('clarifio_catch_up_queue');
+        return;
+    }
+
+    $chunk = array_slice($queue[$kind], 0, 50);
+    if ($kind === 'orders') {
+        $result = clarifio_send_orders($chunk, 'Catch-up Orders');
+    } else {
+        $rows = array_map('clarifio_build_product_row', array_filter(array_map('wc_get_product', $chunk)));
+        $result = $rows ? clarifio_api_post('/api/v1/Products/bulk-sync', array_values($rows), 45) : ['code' => 200, 'body' => '', 'ok' => true];
+        clarifio_log_event('Catch-up Products (' . count($rows) . ')', wp_json_encode(['first_id' => $chunk[0], 'last_id' => end($chunk)]), $result['code'], $result['body']);
+    }
+
+    // Νέα παύση: η ουρά μένει και συνεχίζει μαζί με την επόμενη ανάκτηση
+    if ($result['code'] === 402) return;
+
+    if (!$result['ok'] && $attempt < 6) {
+        as_schedule_single_action(time() + (60 * pow(2, $attempt)), 'clarifio_catch_up', [(int) $attempt + 1], 'clarifio');
+        return;
+    }
+
+    // Επιτυχία, ή τμήμα που απορρίφθηκε 6 φορές (μένει στο αρχείο συμβάντων και δεν κρατά πίσω τα υπόλοιπα)
+    $queue[$kind] = array_slice($queue[$kind], count($chunk));
+    update_option('clarifio_catch_up_queue', $queue, false);
+    as_enqueue_async_action('clarifio_catch_up', [1], 'clarifio');
 }

@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Clarif.io Connector 1.14.0\n"
@@ -14,10 +15,6 @@ msgstr "Συνδέει το WooCommerce με το Clarif.io για τον υπο
 
 msgid "<strong>Clarif.io Connector:</strong> The plugin requires <strong>WooCommerce</strong> to be installed and activated."
 msgstr "<strong>Clarif.io Connector:</strong> Για να λειτουργήσει το plugin, απαιτείται η εγκατάσταση και ενεργοποίηση του <strong>WooCommerce</strong>."
-
-#, php-format
-msgid "<strong>Clarif.io:</strong> Data sync has stopped because your subscription has expired. <a href=\"%s\" target=\"_blank\">Go to billing</a> to renew it."
-msgstr "<strong>Clarif.io:</strong> Ο συγχρονισμός δεδομένων έχει διακοπεί επειδή η συνδρομή σας έχει λήξει. <a href=\"%s\" target=\"_blank\">Μεταβείτε στο ταμείο</a> για να την ανανεώσετε."
 
 msgid "Clarif.io settings were saved successfully."
 msgstr "Οι ρυθμίσεις του Clarif.io αποθηκεύτηκαν με επιτυχία."
@@ -117,12 +114,6 @@ msgstr "<strong>Σφάλμα Δικτύου:</strong> Αδυναμία επικ�
 
 msgid "Your subscription has expired"
 msgstr "Η συνδρομή σας έληξε"
-
-msgid "Order sync and statistics have stopped. Please renew your plan to keep tracking your profits."
-msgstr "Ο συγχρονισμός των παραγγελιών και η προβολή στατιστικών έχουν διακοπεί. Παρακαλώ ανανεώστε το πακέτο σας για να συνεχίσετε να παρακολουθείτε τα κέρδη σας."
-
-msgid "Renew subscription"
-msgstr "Ανανέωση Συνδρομής"
 
 msgid "Secure connection active"
 msgstr "Ασφαλής Σύνδεση Ενεργή"
@@ -325,3 +316,17 @@ msgstr "Το νόμισμα αυτής της παραγγελίας δεν μπ
 msgid "Exchange rates are temporarily unavailable. Please try again later."
 msgstr "Οι ισοτιμίες δεν είναι προσωρινά διαθέσιμες. Παρακαλώ δοκιμάστε ξανά αργότερα."
 
+msgid "Syncing is paused because of an unpaid charge. Pay it in Clarif.io to resume."
+msgstr "Ο συγχρονισμός έχει σταματήσει λόγω ανεξόφλητης χρέωσης. Εξοφλήστε τη στο Clarif.io για να συνεχίσει."
+
+msgid "This store is not active on your plan. Activate it in Clarif.io to resume syncing."
+msgstr "Αυτό το κατάστημα δεν είναι ενεργό στο πακέτο σας. Ενεργοποιήστε το στο Clarif.io για να συνεχίσει ο συγχρονισμός."
+
+msgid "Your Clarif.io account is suspended. Please contact support."
+msgstr "Ο λογαριασμός σας στο Clarif.io είναι σε αναστολή. Επικοινωνήστε με την υποστήριξη."
+
+msgid "Orders you miss are sent automatically once syncing resumes."
+msgstr "Οι παραγγελίες που γίνονται στο μεταξύ στέλνονται αυτόματα μόλις συνεχίσει ο συγχρονισμός."
+
+msgid "Open billing"
+msgstr "Άνοιγμα συνδρομής"
