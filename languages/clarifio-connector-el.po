@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Clarif.io Connector 1.14.0\n"
+"Project-Id-Version: Clarif.io Connector 1.18.0\n"
 "Report-Msgid-Bugs-To: https://www.clarif.io\n"
 "Language: el\n"
 "MIME-Version: 1.0\n"
@@ -122,35 +122,11 @@ msgstr "Ασφαλής Σύνδεση Ενεργή"
 msgid "The e-shop <strong>%s</strong> is syncing in real time."
 msgstr "Το e-shop <strong>%s</strong> συγχρονίζεται σε πραγματικό χρόνο."
 
-msgid "This month's summary"
-msgstr "Σύνοψη Τρέχοντος Μήνα"
-
-msgid "Updated in real time"
-msgstr "Ανανέωση σε πραγματικό χρόνο"
-
-msgid "Gross revenue"
-msgstr "Μικτός Τζίρος"
-
-msgid "Total revenue before deductions"
-msgstr "Συνολικά έσοδα προ κρατήσεων"
-
 msgid "Net profit"
 msgstr "Καθαρό Κέρδος"
 
-msgid "The money that stays in the business"
-msgstr "Τα χρήματα που μένουν στην επιχείρηση"
-
-msgid "Average margin"
-msgstr "Μέσο Περιθώριο (Margin)"
-
-msgid "Store profitability health"
-msgstr "Υγεία κερδοφορίας καταστήματος"
-
 msgid "For deeper analysis, customer LTV and per-product reports, go to the full app."
 msgstr "Για βαθύτερη ανάλυση, LTV πελατών, και αναφορές ανά προϊόν, μεταβείτε στην πλήρη εφαρμογή."
-
-msgid "Go to the web app &rarr;"
-msgstr "Μετάβαση στο Web App &rarr;"
 
 msgid "<strong>Authentication error:</strong> The API Key appears to be invalid or has been revoked. Please check your settings."
 msgstr "<strong>Σφάλμα Αυθεντικοποίησης:</strong> Το API Key φαίνεται να είναι άκυρο ή έχει ανακληθεί. Ελέγξτε τις ρυθμίσεις σας."
@@ -330,3 +306,89 @@ msgstr "Οι παραγγελίες που γίνονται στο μεταξύ 
 
 msgid "Open billing"
 msgstr "Άνοιγμα συνδρομής"
+
+msgid "Some orders of this store are in another currency, so no total can be shown."
+msgstr "Κάποιες παραγγελίες αυτού του καταστήματος είναι σε άλλο νόμισμα, οπότε δεν μπορεί να εμφανιστεί σύνολο."
+
+msgid "Your figures"
+msgstr "Τα νούμερά σας"
+
+#, php-format
+msgid "You can also see these figures on the <a href=\"%s\">WordPress dashboard</a>. Choose which ones under \"Screen Options\", at the top right of that page."
+msgstr "Μπορείτε να βλέπετε αυτά τα νούμερα και στον <a href=\"%s\">πίνακα ελέγχου του WordPress</a>. Επιλέξτε ποια θέλετε από τις «Επιλογές οθόνης», πάνω δεξιά σε εκείνη τη σελίδα."
+
+msgid "Time"
+msgstr "Ώρα"
+
+msgid "After product costs, shipping, fees and expenses"
+msgstr "Μετά από κόστος προϊόντων, μεταφορικά, προμήθειες και έξοδα"
+
+msgid "Revenue"
+msgstr "Τζίρος"
+
+msgid "Without VAT, after refunds"
+msgstr "Χωρίς ΦΠΑ, μετά τις επιστροφές"
+
+msgid "Orders"
+msgstr "Παραγγελίες"
+
+msgid "Without cancelled and failed orders"
+msgstr "Χωρίς ακυρωμένες και αποτυχημένες"
+
+msgid "Net margin"
+msgstr "Καθαρό περιθώριο"
+
+msgid "Net profit as a share of revenue"
+msgstr "Καθαρό κέρδος ως ποσοστό του τζίρου"
+
+msgid "Average order value"
+msgstr "Μέση αξία παραγγελίας"
+
+msgid "Revenue per order, without VAT"
+msgstr "Τζίρος ανά παραγγελία, χωρίς ΦΠΑ"
+
+msgid "Profit per order"
+msgstr "Κέρδος ανά παραγγελία"
+
+msgid "Average net profit of each order"
+msgstr "Μέσο καθαρό κέρδος κάθε παραγγελίας"
+
+msgid "Today"
+msgstr "Σήμερα"
+
+msgid "7 days"
+msgstr "7 ημέρες"
+
+msgid "This month"
+msgstr "Αυτός ο μήνας"
+
+msgid "All figures"
+msgstr "Όλα τα νούμερα"
+
+msgid "Period"
+msgstr "Περίοδος"
+
+msgid "Try again"
+msgstr "Δοκιμάστε ξανά"
+
+msgid "The API Key is not valid. Please check the plugin settings."
+msgstr "Το API Key δεν είναι έγκυρο. Ελέγξτε τις ρυθμίσεις του plugin."
+
+msgid "No figures available right now."
+msgstr "Δεν υπάρχουν διαθέσιμα νούμερα αυτή τη στιγμή."
+
+#, php-format
+msgid "Yesterday: %s"
+msgstr "Χθες: %s"
+
+#, php-format
+msgid "Previous 7 days: %s"
+msgstr "Προηγούμενες 7 ημέρες: %s"
+
+#, php-format
+msgid "Same days last month: %s"
+msgstr "Ίδιες ημέρες προηγούμενου μήνα: %s"
+
+#, php-format
+msgid "%s points"
+msgstr "%s μονάδες"

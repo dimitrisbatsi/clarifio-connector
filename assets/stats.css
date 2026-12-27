@@ -1,0 +1,40 @@
+/* Κάρτες στατιστικών. Χρώματα: design tokens του app (clarifio-app/src/style.css). */
+.clarifio-kpi,
+.clarifio-periods {
+    --clarifio-ink: #242f42;
+    --clarifio-muted: #5f6b80;
+    --clarifio-line: #d9dee6;
+    --clarifio-action: #2d823a;
+    --clarifio-profit: #236a2f;
+    --clarifio-loss: #c0362c;
+}
+.clarifio-kpi { color: var(--clarifio-ink); font-variant-numeric: tabular-nums; }
+.clarifio-kpi[data-accent="profit"] { --clarifio-accent: #48a348; }
+.clarifio-kpi[data-accent="revenue"] { --clarifio-accent: #2b6cb0; }
+.clarifio-kpi[data-accent="margin"] { --clarifio-accent: #4f46e5; }
+.clarifio-kpi[data-accent="neutral"] { --clarifio-accent: #46526a; }
+
+.clarifio-kpi [hidden] { display: none; }
+.clarifio-kpi__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.clarifio-kpi__value { font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.clarifio-kpi__spark { flex: none; height: 36px; color: var(--clarifio-accent); }
+.clarifio-kpi [data-tone="profit"], .clarifio-kpi [data-tone="up"] { color: var(--clarifio-profit); }
+.clarifio-kpi [data-tone="loss"], .clarifio-kpi [data-tone="down"] { color: var(--clarifio-loss); }
+.clarifio-kpi p.clarifio-kpi__compare { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--clarifio-muted); }
+.clarifio-kpi p.clarifio-kpi__message { margin: 4px 0; font-size: 13px; line-height: 20px; min-height: 60px; }
+.clarifio-kpi__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--clarifio-line); font-size: 12px; line-height: 18px; color: var(--clarifio-muted); }
+.clarifio-kpi a, .clarifio-kpi .button-link { color: var(--clarifio-action); }
+.clarifio-kpi a:hover, .clarifio-kpi .button-link:hover { color: #1b5326; }
+
+.clarifio-kpi[aria-busy="true"] .clarifio-kpi__value { min-width: 130px; border-radius: 6px; background: #eef1f5; animation: clarifio-pulse 1.4s ease-in-out infinite; }
+.clarifio-kpi[aria-busy="true"] .clarifio-kpi__compare { width: 180px; border-radius: 4px; background: #eef1f5; }
+@keyframes clarifio-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .clarifio-kpi[aria-busy="true"] .clarifio-kpi__value { animation: none; } }
+
+.clarifio-periods { display: inline-flex; padding: 2px; border-radius: 8px; background: #dde2ea; }
+.clarifio-periods button { padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: #46526a; font: inherit; font-size: 12px; line-height: 18px; font-weight: 500; cursor: pointer; }
+.clarifio-periods button:hover { color: var(--clarifio-ink); }
+.clarifio-periods button[aria-pressed="true"] { background: #fff; color: var(--clarifio-ink); font-weight: 600; box-shadow: 0 1px 2px rgba(36, 47, 66, .16); }
+.clarifio-periods button:focus-visible { outline: 2px solid var(--clarifio-action); outline-offset: 1px; }
+.clarifio-kpi.is-widget .clarifio-periods { margin-bottom: 10px; }
+@media screen and (max-width: 782px) { .clarifio-periods button { padding: 9px 14px; font-size: 14px; } }

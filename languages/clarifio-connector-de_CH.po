@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Clarif.io Connector 1.15.0\n"
+"Project-Id-Version: Clarif.io Connector 1.18.0\n"
 "Report-Msgid-Bugs-To: https://www.clarif.io\n"
 "Language: de_CH\n"
 "MIME-Version: 1.0\n"
@@ -122,35 +122,11 @@ msgstr "Sichere Verbindung aktiv"
 msgid "The e-shop <strong>%s</strong> is syncing in real time."
 msgstr "Der E-Shop <strong>%s</strong> wird in Echtzeit synchronisiert."
 
-msgid "This month's summary"
-msgstr "Zusammenfassung des laufenden Monats"
-
-msgid "Updated in real time"
-msgstr "In Echtzeit aktualisiert"
-
-msgid "Gross revenue"
-msgstr "Bruttoumsatz"
-
-msgid "Total revenue before deductions"
-msgstr "Gesamtumsatz vor Abzügen"
-
 msgid "Net profit"
 msgstr "Nettogewinn"
 
-msgid "The money that stays in the business"
-msgstr "Das Geld, das im Unternehmen bleibt"
-
-msgid "Average margin"
-msgstr "Durchschnittliche Marge"
-
-msgid "Store profitability health"
-msgstr "Rentabilität des Shops"
-
 msgid "For deeper analysis, customer LTV and per-product reports, go to the full app."
 msgstr "Für tiefere Analysen, den Kunden-LTV und Berichte pro Produkt öffnen Sie die vollständige App."
-
-msgid "Go to the web app &rarr;"
-msgstr "Zur Web-App &rarr;"
 
 msgid "<strong>Authentication error:</strong> The API Key appears to be invalid or has been revoked. Please check your settings."
 msgstr "<strong>Authentifizierungsfehler:</strong> Der API-Schlüssel scheint ungültig zu sein oder wurde widerrufen. Bitte prüfen Sie Ihre Einstellungen."
@@ -330,3 +306,89 @@ msgstr "Bestellungen aus der Zwischenzeit werden automatisch gesendet, sobald di
 
 msgid "Open billing"
 msgstr "Abo öffnen"
+
+msgid "Some orders of this store are in another currency, so no total can be shown."
+msgstr "Einige Bestellungen dieses Shops sind in einer anderen Währung, daher kann keine Summe angezeigt werden."
+
+msgid "Your figures"
+msgstr "Ihre Zahlen"
+
+#, php-format
+msgid "You can also see these figures on the <a href=\"%s\">WordPress dashboard</a>. Choose which ones under \"Screen Options\", at the top right of that page."
+msgstr "Sie sehen diese Zahlen auch im <a href=\"%s\">WordPress-Dashboard</a>. Welche angezeigt werden, wählen Sie dort oben rechts unter \"Ansicht anpassen\"."
+
+msgid "Time"
+msgstr "Zeit"
+
+msgid "After product costs, shipping, fees and expenses"
+msgstr "Nach Wareneinsatz, Versand, Gebühren und Ausgaben"
+
+msgid "Revenue"
+msgstr "Umsatz"
+
+msgid "Without VAT, after refunds"
+msgstr "Ohne MwSt., nach Rückerstattungen"
+
+msgid "Orders"
+msgstr "Bestellungen"
+
+msgid "Without cancelled and failed orders"
+msgstr "Ohne stornierte und fehlgeschlagene Bestellungen"
+
+msgid "Net margin"
+msgstr "Nettomarge"
+
+msgid "Net profit as a share of revenue"
+msgstr "Nettogewinn im Verhältnis zum Umsatz"
+
+msgid "Average order value"
+msgstr "Durchschnittlicher Bestellwert"
+
+msgid "Revenue per order, without VAT"
+msgstr "Umsatz pro Bestellung, ohne MwSt."
+
+msgid "Profit per order"
+msgstr "Gewinn pro Bestellung"
+
+msgid "Average net profit of each order"
+msgstr "Durchschnittlicher Nettogewinn jeder Bestellung"
+
+msgid "Today"
+msgstr "Heute"
+
+msgid "7 days"
+msgstr "7 Tage"
+
+msgid "This month"
+msgstr "Dieser Monat"
+
+msgid "All figures"
+msgstr "Alle Zahlen"
+
+msgid "Period"
+msgstr "Zeitraum"
+
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+msgid "The API Key is not valid. Please check the plugin settings."
+msgstr "Der API-Schlüssel ist ungültig. Bitte prüfen Sie die Plugin-Einstellungen."
+
+msgid "No figures available right now."
+msgstr "Zurzeit sind keine Zahlen verfügbar."
+
+#, php-format
+msgid "Yesterday: %s"
+msgstr "Gestern: %s"
+
+#, php-format
+msgid "Previous 7 days: %s"
+msgstr "Vorherige 7 Tage: %s"
+
+#, php-format
+msgid "Same days last month: %s"
+msgstr "Gleiche Tage im Vormonat: %s"
+
+#, php-format
+msgid "%s points"
+msgstr "%s Punkte"
